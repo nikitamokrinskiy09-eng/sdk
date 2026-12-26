@@ -1,0 +1,29 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Unpack project
+        run: |
+          mkdir project
+          unzip -q ./*.zip -d project
+      - name: Get Gradle
+        run: |
+          curl -sSfL -o gradle.zip https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
+          unzip -q gradle.zip -d "$RUNNER_TEMP"
+      - name: Build mod
+        working-directory: project
+        run: $RUNNER_TEMP/gradle-7.6.4/bin/gradle build --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hollowone-mod
+          path: project/build/libs/*.jar
+          if-no-files-found: error
